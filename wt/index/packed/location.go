@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 
 	"github.com/eak1mov/go-libtiles/tile"
-	"github.com/eak1mov/go-libtiles/wt/fbs"
 )
 
 const (
@@ -41,16 +40,4 @@ func Read(data []byte) Location {
 
 func Write(data []byte, location Location) {
 	binary.LittleEndian.PutUint64(data, uint64(location))
-}
-
-func ReadFbs(location fbs.Location) Location {
-	table := location.Table()
-	data := table.Bytes[table.Pos : table.Pos+LocationLength]
-	return Read(data)
-}
-
-func WriteFbs(location Location) (v0, v1 uint32) {
-	v0 = uint32(uint64(location))
-	v1 = uint32(uint64(location) >> 32)
-	return
 }

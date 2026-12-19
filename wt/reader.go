@@ -82,7 +82,7 @@ func NewRemoteReader(fileAccess FileAccessFunc) (*Reader, error) {
 	if fileHeader.Signature() != fbs.HeaderSignatureValue {
 		return nil, ErrInvalidHeader
 	}
-	if fileHeader.Version() != fbs.HeaderVersionV02 {
+	if fileHeader.Version() != fbs.HeaderVersionV04 {
 		return nil, ErrInvalidVersion
 	}
 

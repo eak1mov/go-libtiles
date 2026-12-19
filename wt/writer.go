@@ -120,7 +120,7 @@ func NewWriter(filePath string, opts ...WriterOption) (*Writer, error) {
 
 	fileHeader := header.FileHeader(nil)
 	fileHeader.MutateSignature(fbs.HeaderSignatureValue)
-	fileHeader.MutateVersion(fbs.HeaderVersionV02)
+	fileHeader.MutateVersion(fbs.HeaderVersionV04)
 
 	if len(config.HeaderMetadata) > 0 {
 		copy(headerData[fbs.HeaderSizeRegular:], config.HeaderMetadata)
@@ -323,7 +323,7 @@ func Import(filePath string, tileIndex tile.LocationVisitor, tileDataReader io.R
 	cfg.Logger.Println("libtiles: prepare header")
 	fileHeader := header.FileHeader(nil)
 	fileHeader.MutateSignature(fbs.HeaderSignatureValue)
-	fileHeader.MutateVersion(fbs.HeaderVersionV02)
+	fileHeader.MutateVersion(fbs.HeaderVersionV04)
 
 	offset := uint64(fbs.HeaderSizeExtended)
 

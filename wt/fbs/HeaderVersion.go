@@ -8,20 +8,17 @@ type HeaderVersion uint64
 
 const (
 	HeaderVersionInvalid HeaderVersion = 0
-	HeaderVersionV01     HeaderVersion = 1
-	HeaderVersionV02     HeaderVersion = 2
+	HeaderVersionV04     HeaderVersion = 4
 )
 
 var EnumNamesHeaderVersion = map[HeaderVersion]string{
 	HeaderVersionInvalid: "Invalid",
-	HeaderVersionV01:     "V01",
-	HeaderVersionV02:     "V02",
+	HeaderVersionV04:     "V04",
 }
 
 var EnumValuesHeaderVersion = map[string]HeaderVersion{
 	"Invalid": HeaderVersionInvalid,
-	"V01":     HeaderVersionV01,
-	"V02":     HeaderVersionV02,
+	"V04":     HeaderVersionV04,
 }
 
 func (v HeaderVersion) String() string {

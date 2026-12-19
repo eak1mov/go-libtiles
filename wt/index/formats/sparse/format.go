@@ -24,23 +24,21 @@ func QueryBlock(tileID tile.ID, blockRange block.ZoomRange, blockData []byte) (t
 
 	blockFbs := fbs.GetRootAsSparseBlock(blockData, 0)
 
-	fbsLocation, err := func() (fbs.Location, error) {
+	location, err := func() (packed.Location, error) {
 		switch blockFbs.BlockType() {
 		case fbs.BlockTypeDense:
 			return queryDense(blockFbs, innerTileID)
 		case fbs.BlockTypeSparse:
 			return querySparse(blockFbs, innerTileID)
 		default:
-			return fbs.Location{}, index.ErrInvalidIndex
+			return 0, index.ErrInvalidIndex
 		}
 	}()
 	if err != nil {
 		return tile.Location{}, err
 	}
 
-	tileLocation := packed.Unpack(packed.ReadFbs(fbsLocation))
-
-	return tileLocation, nil
+	return packed.Unpack(location), nil
 }
 
 func Query(header *fbs.IndexHeader, tileID tile.ID, indexAccess index.FileAccessFunc) (tile.Location, error) {
@@ -98,7 +96,7 @@ func Read(header *fbs.IndexHeader, indexData []byte) (index.Map, error) {
 				continue
 			}
 
-			blockData := indexData[blockRoot.Offset():]
+			blockData := indexData[blockRoot.Offset():][:blockRoot.Length()]
 			blockFbs := fbs.GetRootAsSparseBlock(blockData, 0)
 			var blockLocations [][]packed.Location
 

@@ -41,15 +41,13 @@ func (rcv *DenseLocations) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
-func (rcv *DenseLocations) Locations(obj *Location, j int) bool {
+func (rcv *DenseLocations) Locations(j int) uint64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
 	if o != 0 {
-		x := rcv._tab.Vector(o)
-		x += flatbuffers.UOffsetT(j) * 8
-		obj.Init(rcv._tab.Bytes, x)
-		return true
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetUint64(a + flatbuffers.UOffsetT(j*8))
 	}
-	return false
+	return 0
 }
 
 func (rcv *DenseLocations) LocationsLength() int {
@@ -60,6 +58,15 @@ func (rcv *DenseLocations) LocationsLength() int {
 	return 0
 }
 
+func (rcv *DenseLocations) MutateLocations(j int, n uint64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateUint64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
 func DenseLocationsStart(builder *flatbuffers.Builder) {
 	builder.StartObject(1)
 }
@@ -67,7 +74,7 @@ func DenseLocationsAddLocations(builder *flatbuffers.Builder, locations flatbuff
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(locations), 0)
 }
 func DenseLocationsStartLocationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
-	return builder.StartVector(8, numElems, 4)
+	return builder.StartVector(8, numElems, 8)
 }
 func DenseLocationsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

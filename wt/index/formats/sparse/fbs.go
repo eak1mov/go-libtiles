@@ -34,10 +34,7 @@ func readDense(block *fbs.SparseBlock) [][]packed.Location {
 		result[z] = make([]packed.Location, denseLocations.LocationsLength())
 
 		for tileCode := range len(result[z]) {
-			fbsLocation := fbs.Location{}
-			denseLocations.Locations(&fbsLocation, tileCode)
-
-			result[z][tileCode] = packed.ReadFbs(fbsLocation)
+			result[z][tileCode] = packed.Location(denseLocations.Locations(tileCode))
 		}
 	}
 
@@ -63,7 +60,7 @@ func readSparse(block *fbs.SparseBlock) []sparseLocations {
 
 			result[z].Tiles[i] = locationItem{
 				TileCode: item.TileCode(),
-				Location: uint64(packed.ReadFbs(fbsLocation)),
+				Location: uint64(readLocation(fbsLocation)),
 			}
 		}
 
@@ -89,9 +86,7 @@ func writeDense(blockLocations [][]packed.Location) []byte {
 	for z, locations := range slices.Backward(blockLocations) {
 		fbs.DenseLocationsStartLocationsVector(builder, len(locations))
 		for _, location := range slices.Backward(locations) {
-			// TODO(eak1mov): try to use builder.PrependUint64(uint64(location))
-			v0, v1 := packed.WriteFbs(packed.Location(location))
-			fbs.CreateLocation(builder, v0, v1)
+			builder.PrependUint64(uint64(location))
 		}
 		locationsOffset := builder.EndVector(len(locations))
 
@@ -122,7 +117,7 @@ func writeSparse(block []sparseLocations) []byte {
 	for z, locations := range slices.Backward(block) {
 		fbs.SparseLocationsStartTilesVector(builder, len(locations.Tiles))
 		for _, locationItem := range slices.Backward(locations.Tiles) {
-			v0, v1 := packed.WriteFbs(packed.Location(locationItem.Location))
+			v0, v1 := writeLocation(packed.Location(locationItem.Location))
 			fbs.CreateLocationItem(builder, locationItem.TileCode, v0, v1)
 		}
 		tilesOffset := builder.EndVector(len(locations.Tiles))
@@ -182,4 +177,16 @@ func validateSparse(block []sparseLocations, zoomCount uint32) bool {
 		}
 	}
 	return true
+}
+
+func readLocation(location fbs.Location) packed.Location {
+	table := location.Table()
+	data := table.Bytes[table.Pos : table.Pos+packed.LocationLength]
+	return packed.Read(data)
+}
+
+func writeLocation(location packed.Location) (v0, v1 uint32) {
+	v0 = uint32(uint64(location))
+	v1 = uint32(uint64(location) >> 32)
+	return
 }

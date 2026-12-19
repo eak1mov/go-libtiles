@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"github.com/eak1mov/go-libtiles/tile"
-	"github.com/eak1mov/go-libtiles/wt/fbs"
 	"github.com/eak1mov/go-libtiles/wt/index/packed"
 	"github.com/google/go-cmp/cmp"
 )
@@ -17,25 +16,13 @@ func TestLocation(t *testing.T) {
 	}
 }
 
-func TestFbs(t *testing.T) {
-	location := packed.Pack(tile.Location{Offset: 1, Length: 1})
+func TestWriteRead(t *testing.T) {
+	location := tile.Location{Offset: 1, Length: 1}
 
-	fbsData := make([]byte, packed.LocationLength)
-	fbsLocation := fbs.Location{}
-	fbsLocation.Init(fbsData, 0)
+	data := make([]byte, packed.LocationLength)
+	packed.Write(data, packed.Pack(location))
 
-	packed.Write(fbsData, location)
-	if got, want := packed.ReadFbs(fbsLocation), location; got != want {
-		t.Errorf("ReadFbs(Write(%x)) = %x, want = %x", location, got, want)
-	}
-
-	v0, v1 := packed.WriteFbs(location)
-	fbsLocation.MutateV0(v0)
-	fbsLocation.MutateV1(v1)
-	if got, want := packed.Read(fbsData), location; got != want {
-		t.Errorf("Read(WriteFbs(%x)) = %x, want = %x", location, got, want)
-	}
-	if got, want := packed.ReadFbs(fbsLocation), location; got != want {
-		t.Errorf("ReadFbs(WriteFbs(%x)) = %x, want = %x", location, got, want)
+	if got, want := packed.Unpack(packed.Read(data)), location; got != want {
+		t.Errorf("Read(Write(%x)) = %x, want = %x", location, got, want)
 	}
 }

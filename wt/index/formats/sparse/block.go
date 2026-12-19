@@ -58,16 +58,16 @@ func resolveLink(block *fbs.SparseBlock, tileID tile.ID) tile.ID {
 	return morton.Decode(findLink(block, tileID).LinkCode(), tileID.Z)
 }
 
-func querySparse(block *fbs.SparseBlock, tileID tile.ID) (fbs.Location, error) {
+func querySparse(block *fbs.SparseBlock, tileID tile.ID) (packed.Location, error) {
 	if int(tileID.Z) >= block.SparseLocationsLength() {
-		return fbs.Location{}, index.ErrInvalidIndex
+		return 0, index.ErrInvalidIndex
 	}
 
 	for findTile(block, tileID) == nil {
 		pTileID := tileID
 		for findTile(block, pTileID) == nil && findLink(block, pTileID) == nil {
 			if pTileID.Z == 0 {
-				return fbs.Location{}, index.ErrInvalidIndex
+				return 0, index.ErrInvalidIndex
 			}
 			pTileID = parent(pTileID)
 		}
@@ -78,23 +78,20 @@ func querySparse(block *fbs.SparseBlock, tileID tile.ID) (fbs.Location, error) {
 
 	fbsLocation := fbs.Location{}
 	findTile(block, tileID).Location(&fbsLocation)
-	return fbsLocation, nil
+	return readLocation(fbsLocation), nil
 }
 
-func queryDense(block *fbs.SparseBlock, tileID tile.ID) (fbs.Location, error) {
+func queryDense(block *fbs.SparseBlock, tileID tile.ID) (packed.Location, error) {
 	tileCode := morton.Encode(tileID)
 
 	denseLocations := fbs.DenseLocations{}
 	if !block.DenseLocations(&denseLocations, int(tileID.Z)) {
-		return fbs.Location{}, index.ErrInvalidIndex
+		return 0, index.ErrInvalidIndex
 	}
 
-	location := fbs.Location{}
-	if !denseLocations.Locations(&location, int(tileCode)) {
-		return fbs.Location{}, index.ErrInvalidIndex
-	}
+	location := denseLocations.Locations(int(tileCode))
 
-	return location, nil
+	return packed.Location(location), nil
 }
 
 func sparseToDense(block []sparseLocations) ([][]packed.Location, error) {
