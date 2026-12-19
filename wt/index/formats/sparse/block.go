@@ -253,6 +253,7 @@ func denseToSparse(blockLocations [][]packed.Location) []sparseLocations {
 					LinkCode: linkCode,
 				})
 			} else {
+				classToCode[eqClass] = tileCode
 				linkStatus[z][tileCode] = false
 				result[z].Tiles = append(result[z].Tiles, locationItem{
 					TileCode: tileCode,
